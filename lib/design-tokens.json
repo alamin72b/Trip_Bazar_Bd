@@ -1,0 +1,35 @@
+{
+  "color": {
+    "primaryNavy": "#0A2540",
+    "navySecondary": "#12395B",
+    "cyan": "#00A8E8",
+    "warmAccent": "#FF6B35",
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "text": "#203449",
+    "muted": "#64788B",
+    "border": "#E2EAF0",
+    "whatsapp": "#168A54",
+    "danger": "#B42318"
+  },
+  "typography": {
+    "english": ["Inter", "system-ui", "sans-serif"],
+    "bangla": ["Hind Siliguri", "Noto Sans Bengali", "sans-serif"]
+  },
+  "layout": {
+    "maxContentWidth": "1200px",
+    "desktopReference": "1440px",
+    "mobileReferences": ["390px", "360px"]
+  },
+  "radius": {
+    "control": "10px",
+    "card": "16px",
+    "large": "26px"
+  },
+  "principles": [
+    "Use WhatsApp green only for WhatsApp actions.",
+    "Use visible form labels and clear validation states.",
+    "Prefer whitespace and clarity over decorative gradients.",
+    "Do not imply an inquiry is a confirmed booking."
+  ]
+}
