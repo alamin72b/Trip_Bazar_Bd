@@ -6,3 +6,5 @@
 *.log
 .env*
 !.env.example
+
+/lib/generated/prisma

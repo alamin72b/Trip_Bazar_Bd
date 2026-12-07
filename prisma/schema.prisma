@@ -1,0 +1,176 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum CustomerStatus {
+    PENDING_VERIFICATION
+    ACTIVE
+    SUSPENDED
+    DEACTIVATED
+}
+
+model Customer {
+  id String @id @default(cuid()) @db.Text
+  fullName String @db.VarChar(150)
+  email String @unique @db.VarChar(254)
+  phone String @unique @db.VarChar(16)
+  passwordHash String @db.Text
+
+  emailVerficationAt DateTime? @db.Timestamptz(3)
+  phoneVerficationAt DateTime? @db.Timestamptz(3)
+
+  status CustomerStatus @default(PENDING_VERIFICATION)
+
+  suspendedAt DateTime? @db.Timestamptz(3)
+  suspendedReason String? @db.Text
+
+  verificationChallenges VerificationChallenge[]
+
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@index([status, createdAt(sort: Desc)])
+
+
+}
+
+
+enum StaffStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+model Staff{
+  id String @id @default(cuid()) @db.Text
+  fullName String @db.VarChar(150)
+  email String @db.VarChar(254) @unique
+  phone String @unique @db.VarChar(16)
+  passwordHash String? @db.Text
+
+  emailVerficationAt DateTime? @db.Timestamptz(3)
+  phoneVerficationAt DateTime? @db.Timestamptz(3)
+
+  status StaffStatus @default(INVITED)
+
+  suspendedAt DateTime? @db.Timestamptz(3)
+  suspendedReason String @db.Text
+
+
+
+
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @db.Timestamptz(3)
+
+  roles            StaffRole[]
+
+  verificationChallenges VerificationChallenge[]
+
+  @@index([status, createdAt(sort: Desc)])
+}
+
+
+
+model Role {
+  id String @unique @default(cuid()) @db.Text
+  name String @unique @db.VarChar(80)
+  code String @unique @db.VarChar(80)
+  description String? @db.Text
+  isSystem Boolean @default(false)
+
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+
+  staff StaffRole[]
+  permissions RolePermission[]
+
+}
+
+model permission {
+  id String @id @default(cuid()) @db.Text
+  code String @unique @db.VarChar(120)
+  name String @db.VarChar(120)
+  description String? @db.Text
+
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+
+  roles RolePermission[]
+
+}
+
+model RolePermission{
+  roleId String @db.Text
+  permissionId String @db.Text
+  assignedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  permission permission @relation(fields: [permissionId], references: [id], onDelete:Cascade)
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model StaffRole {
+  staffId    String   @db.Text
+  roleId     String   @db.Text
+  assignedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  staff      Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, roleId])
+  @@index([roleId])
+}
+
+
+enum VerificationPurpose {
+  EMAIL_VERIFICATION
+  PHONE_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum VerificationChannel {
+  EMAIL
+  SMS
+}
+
+
+model VerificationChallenge {
+  id              String               @id @default(cuid()) @db.Text
+
+  customerId      String?              @db.Text
+  staffId         String?              @db.Text
+
+  purpose         VerificationPurpose
+  channel         VerificationChannel
+
+  codeHash        String               @db.VarChar(255)
+
+  expiresAt       DateTime             @db.Timestamptz(3)
+  consumedAt      DateTime?            @db.Timestamptz(3)
+  invalidatedAt   DateTime?            @db.Timestamptz(3)
+
+  attempts        Int                  @default(0)
+
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+
+  customer        Customer?            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staff           Staff?               @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, purpose, createdAt(sort: Desc)])
+  @@index([staffId, purpose, createdAt(sort: Desc)])
+  @@index([expiresAt])
+}
