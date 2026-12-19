@@ -126,10 +126,12 @@ export async function verifyOtpChallenge(input: VerifyOtpChallengeInput) {
         }
 
         const emailVerified =
+          !customer.email ||
           challenge.channel === 'EMAIL' ||
           customer.emailVerifiedAt !== null;
 
         const phoneVerified =
+          !customer.phone ||
           challenge.channel === 'SMS' ||
           customer.phoneVerifiedAt !== null;
 
