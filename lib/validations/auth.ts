@@ -38,3 +38,23 @@ export const loginCustomerSchema = z.object({
         .string()
         .min(1, 'Password is required'),
 });
+
+
+export const verifyOtpSchema = z.object({
+    challengeId: z.string().trim().min(1, 'Challenge ID is required'),
+
+    otp: z
+        .string()
+        .regex(/^\d{6}$/, 'OTP must be exactly 6 digits'),
+});
+
+
+
+export const resendOtpSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .email('Enter a valid email address')
+        .max(254),
+});

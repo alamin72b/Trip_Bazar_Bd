@@ -1,16 +1,25 @@
 import { NextResponse } from 'next/server';
 import { registerCustomer } from '@/lib/auth/register-customer';
+import { registerCustomerSchema } from '@/lib/validations/auth';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const result = await registerCustomer({
-      fullName: body.fullName,
-      email: body.email,
-      phone: body.phone,
-      password: body.password,
-    });
+    const validation = registerCustomerSchema.safeParse(body);
+
+    if (!validation.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid registration information.',
+          errors: validation.error.flatten().fieldErrors,
+        },
+        { status: 400 },
+      );
+    }
+
+    const result = await registerCustomer(validation.data);
 
     return NextResponse.json(
       {
