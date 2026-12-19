@@ -127,11 +127,11 @@ export async function verifyOtpChallenge(input: VerifyOtpChallengeInput) {
 
         const emailVerified =
           challenge.channel === 'EMAIL' ||
-          customer.emailVerficationAt !== null;
+          customer.emailVerifiedAt !== null;
 
         const phoneVerified =
           challenge.channel === 'SMS' ||
-          customer.phoneVerficationAt !== null;
+          customer.phoneVerifiedAt !== null;
 
         await tx.customer.update({
           where: {
@@ -139,8 +139,8 @@ export async function verifyOtpChallenge(input: VerifyOtpChallengeInput) {
           },
           data: {
             ...(challenge.channel === 'EMAIL'
-              ? { emailVerficationAt: now }
-              : { phoneVerficationAt: now }),
+              ? { emailVerifiedAt: now }
+              : { phoneVerifiedAt: now }),
 
             status: emailVerified && phoneVerified ? 'ACTIVE' : customer.status,
           },

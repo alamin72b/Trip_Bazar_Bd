@@ -23,12 +23,12 @@ enum CustomerStatus {
 model Customer {
   id String @id @default(cuid()) @db.Text
   fullName String @db.VarChar(150)
-  email String @unique @db.VarChar(254)
-  phone String @unique @db.VarChar(16)
+  email String? @unique @db.VarChar(254)
+  phone String? @unique @db.VarChar(16)
   passwordHash String @db.Text
 
-  emailVerficationAt DateTime? @db.Timestamptz(3)
-  phoneVerficationAt DateTime? @db.Timestamptz(3)
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
+  phoneVerifiedAt DateTime? @db.Timestamptz(3)
 
   status CustomerStatus @default(PENDING_VERIFICATION)
 
