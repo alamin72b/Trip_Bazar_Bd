@@ -7,7 +7,19 @@ import { loginCustomerSchema } from '@/lib/validations/auth';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid JSON request body.',
+        },
+        { status: 400 },
+      );
+    }
 
     const validation = loginCustomerSchema.safeParse(body);
 

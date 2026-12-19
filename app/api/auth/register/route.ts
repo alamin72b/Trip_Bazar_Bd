@@ -4,7 +4,19 @@ import { registerCustomerSchema } from '@/lib/validations/auth';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid JSON request body.',
+        },
+        { status: 400 },
+      );
+    }
 
     const validation = registerCustomerSchema.safeParse(body);
 
@@ -30,6 +42,15 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
+    if (error instanceof Error && error.message === 'OTP_RATE_LIMITED') {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Too many OTP requests. Please try again after 15 minutes.',
+        },
+        { status: 429 },
+      );
+    }
     if (error instanceof Error && error.message.includes('Unique constraint')) {
       return NextResponse.json(
         {

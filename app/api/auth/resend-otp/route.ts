@@ -11,7 +11,19 @@ const successResponse = {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid JSON request body.',
+        },
+        { status: 400 },
+      );
+    }
 
     const validation = resendOtpSchema.safeParse(body);
 
@@ -53,6 +65,15 @@ export async function POST(request: Request) {
 
     return NextResponse.json(successResponse);
   } catch (error) {
+    if (error instanceof Error && error.message === 'OTP_RATE_LIMITED') {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Too many OTP requests. Please try again after 15 minutes.',
+        },
+        { status: 429 },
+      );
+    }
     console.error('Resend OTP error:', error);
 
     return NextResponse.json(

@@ -65,6 +65,26 @@ export async function createOtpChallenge(input: CreateOtpChallengeInput) {
 
     const now = new Date();
 
+    // Limit OTP requests to 3 within 15 minutes.
+    const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60 * 1000);
+
+    const recentRequests = await tx.verificationChallenge.count({
+      where: {
+        ...(input.accountType === 'CUSTOMER'
+          ? { customerId: input.accountId }
+          : { staffId: input.accountId }),
+        purpose: input.purpose,
+        channel: input.channel,
+        createdAt: {
+          gte: fifteenMinutesAgo,
+        },
+      },
+    });
+
+    if (recentRequests >= 3) {
+      throw new Error('OTP_RATE_LIMITED');
+    }
+
     // Invalidate previous unused challenges.
     if (input.accountType === 'CUSTOMER') {
       await tx.verificationChallenge.updateMany({
