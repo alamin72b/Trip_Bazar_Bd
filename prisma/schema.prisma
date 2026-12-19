@@ -23,8 +23,8 @@ enum CustomerStatus {
 model Customer {
   id String @id @default(cuid()) @db.Text
   fullName String @db.VarChar(150)
-  email String? @unique @db.VarChar(254)
-  phone String? @unique @db.VarChar(16)
+  email String @unique @db.VarChar(254)
+  phone String @unique @db.VarChar(16)
   passwordHash String @db.Text
 
   emailVerifiedAt DateTime? @db.Timestamptz(3)
@@ -36,6 +36,7 @@ model Customer {
   suspendedReason String? @db.Text
 
   verificationChallenges VerificationChallenge[]
+  sessions Session[]
 
   createdAt        DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
@@ -75,6 +76,7 @@ model Staff{
   updatedAt        DateTime    @updatedAt @db.Timestamptz(3)
 
   roles            StaffRole[]
+  sessions Session[]
 
   verificationChallenges VerificationChallenge[]
 
@@ -173,4 +175,23 @@ model VerificationChallenge {
   @@index([customerId, purpose, createdAt(sort: Desc)])
   @@index([staffId, purpose, createdAt(sort: Desc)])
   @@index([expiresAt])
+}
+
+
+
+model Session {
+  id        String   @id @default(cuid()) @db.Text
+  tokenHash String   @unique @db.VarChar(64)
+
+  customerId String? @db.Text
+  staffId    String? @db.Text
+
+  expiresAt DateTime  @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staff    Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, expiresAt])
+  @@index([staffId, expiresAt])
 }

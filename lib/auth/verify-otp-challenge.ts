@@ -1,4 +1,3 @@
-
 import { prisma } from '@/lib/prisma';
 import { verifyOtpHash } from './otp';
 
@@ -126,14 +125,7 @@ export async function verifyOtpChallenge(input: VerifyOtpChallengeInput) {
         }
 
         const emailVerified =
-          !customer.email ||
-          challenge.channel === 'EMAIL' ||
-          customer.emailVerifiedAt !== null;
-
-        const phoneVerified =
-          !customer.phone ||
-          challenge.channel === 'SMS' ||
-          customer.phoneVerifiedAt !== null;
+          challenge.channel === 'EMAIL' || customer.emailVerifiedAt !== null;
 
         await tx.customer.update({
           where: {
@@ -144,7 +136,7 @@ export async function verifyOtpChallenge(input: VerifyOtpChallengeInput) {
               ? { emailVerifiedAt: now }
               : { phoneVerifiedAt: now }),
 
-            status: emailVerified && phoneVerified ? 'ACTIVE' : customer.status,
+            status: emailVerified ? 'ACTIVE' : customer.status,
           },
         });
       } else {

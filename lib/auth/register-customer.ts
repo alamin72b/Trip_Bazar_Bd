@@ -4,8 +4,8 @@ import { sendEmailOtp } from './send-email-otp';
 
 type RegisterCustomerInput = {
     fullName: string;
-    email?: string;
-    phone?: string;
+    email: string;
+    phone: string;
     password: string;
 };
 
@@ -13,15 +13,19 @@ export async function registerCustomer(
     input: RegisterCustomerInput
 ) {
     const fullName = input.fullName.trim();
-    const email = input.email?.trim().toLowerCase() || null;
-    const phone = input.phone?.trim() || null;
+    const email = input.email.trim().toLowerCase();
+    const phone = input.phone.trim();
 
     if (!fullName) {
         throw new Error('Full name is required');
     }
 
-    if (!email && !phone) {
-        throw new Error('Email or phone number is required');
+    if (!email) {
+        throw new Error('Email is required');
+    }
+
+    if (!phone) {
+        throw new Error('Phone number is required');
     }
 
     if (!input.password) {
@@ -46,25 +50,18 @@ export async function registerCustomer(
         },
     });
 
-    if (email) {
-        const otpChallenge = await sendEmailOtp({
-            accountType: 'CUSTOMER',
-            accountId: customer.id,
-            email,
-        });
-
-        return {
-            customer,
-            verification: {
-                channel: 'EMAIL',
-                challengeId: otpChallenge.challengeId,
-                expiresAt: otpChallenge.expiresAt,
-            },
-        };
-    }
+    const otpChallenge = await sendEmailOtp({
+        accountType: 'CUSTOMER',
+        accountId: customer.id,
+        email,
+    });
 
     return {
         customer,
-        verification: null,
+        verification: {
+            channel: 'EMAIL',
+            challengeId: otpChallenge.challengeId,
+            expiresAt: otpChallenge.expiresAt,
+        },
     };
 }
