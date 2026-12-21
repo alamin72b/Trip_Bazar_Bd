@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-
+import { AuthLayout } from "@/components/auth/auth-layout";
 const authPaths = [
     "/register",
     "/login",
@@ -19,7 +19,7 @@ export function SiteShell({ children }: {children: ReactNode}){
     );
 
     if (isAuthPage) {
-        return <main>{children}</main>
+        return <AuthLayout>{children}</AuthLayout>
     }
 
     return (
