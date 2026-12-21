@@ -42,6 +42,18 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === 'CUSTOMER_ACCOUNT_ALREADY_EXISTS'
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'An account with this email already exists. Please log in.',
+        },
+        { status: 409 },
+      );
+    }
     if (error instanceof Error && error.message === 'OTP_RATE_LIMITED') {
       return NextResponse.json(
         {
