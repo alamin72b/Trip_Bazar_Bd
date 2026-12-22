@@ -1,7 +1,70 @@
 
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { registerCustomerSchema } from "@/lib/validations/auth";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+
+    const validation = registerCustomerSchema.safeParse({
+      fullName: formData.get("fullName"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      password: formData.get("password"),
+    });
+
+    if (!validation.success) {
+      setError(validation.error.issues[0]?.message ?? "Invalid information.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(validation.data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        setError(result.message || "Registration failed.");
+        return;
+      }
+
+      sessionStorage.setItem(
+        "trip-bazar-email-verification",
+        JSON.stringify({
+          email: result.data.customer.email,
+          challengeId: result.data.verification.challengeId,
+          expiresAt: result.data.verification.expiresAt,
+        })
+      );
+
+      router.push("/verify-email");
+    } catch {
+      setError("Unable to connect. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <section className="register-page">
       {/* Left editorial section */}
@@ -53,7 +116,7 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <form className="register-form">
+          <form className="register-form" onSubmit={handleSubmit}>
             <div className="register-field">
               <label htmlFor="fullName">Full name</label>
               <input
@@ -63,6 +126,7 @@ export default function RegisterPage() {
                 placeholder="Enter your full name"
                 autoComplete="name"
                 required
+                disabled={loading}
               />
             </div>
 
@@ -75,6 +139,7 @@ export default function RegisterPage() {
                 placeholder="you@example.com"
                 autoComplete="email"
                 required
+                disabled={loading}
               />
             </div>
 
@@ -87,6 +152,7 @@ export default function RegisterPage() {
                 placeholder="+8801XXXXXXXXX"
                 autoComplete="tel"
                 required
+                disabled={loading}
               />
             </div>
 
@@ -99,11 +165,22 @@ export default function RegisterPage() {
                 placeholder="Create a password"
                 autoComplete="new-password"
                 required
+                disabled={loading}
               />
             </div>
 
-            <button type="button" className="register-submit">
-              Create account
+            {error && (
+              <p role="alert" className="register-error">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="register-submit"
+              disabled={loading}
+            >
+              {loading ? "Creating account..." : "Create account"}
             </button>
           </form>
 
