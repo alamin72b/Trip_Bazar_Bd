@@ -40,3 +40,10 @@ export const verifyOtpSchema = z.object({
 export const resendOtpSchema = z.object({
   challengeId: z.string().trim().min(1, 'Challenge ID is required'),
 });
+export const updateCustomerProfileSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(1, "Full name is required")
+    .max(150, "Full name is too long"),
+});
