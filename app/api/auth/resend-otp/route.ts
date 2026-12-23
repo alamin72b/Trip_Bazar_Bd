@@ -4,11 +4,6 @@ import { prisma } from '@/lib/prisma';
 import { sendEmailOtp } from '@/lib/auth/send-email-otp';
 import { resendOtpSchema } from '@/lib/validations/auth';
 
-const successResponse = {
-  success: true,
-  message: 'If the account needs verification, a new OTP will be sent.',
-};
-
 export async function POST(request: Request) {
   try {
     let body: unknown;
@@ -38,32 +33,61 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email } = validation.data;
+    const { challengeId } = validation.data;
 
-    const customer = await prisma.customer.findUnique({
-      where: { email },
+    const challenge = await prisma.verificationChallenge.findUnique({
+      where: { id: challengeId },
       select: {
-        id: true,
-        emailVerifiedAt: true,
-        status: true,
+        purpose: true,
+        channel: true,
+        customerId: true,
+        consumedAt: true,
+        invalidatedAt: true,
+        customer: {
+          select: {
+            id: true,
+            email: true,
+            emailVerifiedAt: true,
+            status: true,
+          },
+        },
       },
     });
 
     if (
-      !customer ||
-      customer.emailVerifiedAt ||
-      customer.status !== 'PENDING_VERIFICATION'
+      !challenge ||
+      challenge.purpose !== 'EMAIL_VERIFICATION' ||
+      challenge.channel !== 'EMAIL' ||
+      !challenge.customerId ||
+      challenge.consumedAt ||
+      challenge.invalidatedAt ||
+      !challenge.customer ||
+      challenge.customer.emailVerifiedAt ||
+      challenge.customer.status !== 'PENDING_VERIFICATION'
     ) {
-      return NextResponse.json(successResponse);
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Invalid or unavailable verification request.',
+        },
+        { status: 400 },
+      );
     }
 
-    await sendEmailOtp({
+    const newChallenge = await sendEmailOtp({
       accountType: 'CUSTOMER',
-      accountId: customer.id,
-      email,
+      accountId: challenge.customer.id,
+      email: challenge.customer.email,
     });
 
-    return NextResponse.json(successResponse);
+    return NextResponse.json({
+      success: true,
+      message: 'A new verification code has been sent.',
+      data: {
+        challengeId: newChallenge.challengeId,
+        expiresAt: newChallenge.expiresAt,
+      },
+    });
   } catch (error) {
     if (error instanceof Error && error.message === 'OTP_RATE_LIMITED') {
       return NextResponse.json(
