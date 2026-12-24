@@ -67,7 +67,7 @@ model Staff{
   status StaffStatus @default(INVITED)
 
   suspendedAt DateTime? @db.Timestamptz(3)
-  suspendedReason String @db.Text
+  suspendedReason String? @db.Text
 
 
 
