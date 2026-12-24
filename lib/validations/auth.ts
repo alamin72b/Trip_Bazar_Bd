@@ -47,3 +47,16 @@ export const updateCustomerProfileSchema = z.object({
     .min(1, "Full name is required")
     .max(150, "Full name is too long"),
 });
+
+
+
+export const loginStaffSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Enter a valid email address')
+    .max(254),
+
+  password: z.string().min(1, 'Password is required'),
+});
