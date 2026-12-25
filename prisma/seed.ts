@@ -54,6 +54,17 @@ const permissions = [
   { code: "banners.publish", name: "Publish Banners" },
   { code: "banners.archive", name: "Archive Banners" },
 
+  // Editorial publication management
+  { code: "publications.read", name: "View Publications" },
+  { code: "publications.create", name: "Create Publications" },
+  { code: "publications.update", name: "Update Publications" },
+  { code: "publications.publish", name: "Publish Publications" },
+  { code: "publications.archive", name: "Archive Publications" },
+  {
+    code: "publication_categories.manage",
+    name: "Manage Publication Categories",
+  },
+
   // Role management
   { code: "roles.read", name: "View Roles" },
   { code: "roles.create", name: "Create Roles" },
@@ -127,7 +138,41 @@ const roleDefinitions = [
       "banners.update",
       "banners.publish",
       "banners.archive",
+
+      "publications.read",
+      "publications.create",
+      "publications.update",
+      "publications.publish",
+      "publications.archive",
+      "publication_categories.manage",
     ],
+  },
+];
+
+const publicationCategories = [
+  {
+    name: "Visa",
+    slug: "visa",
+    description: "Visa information, requirements, and application guides.",
+    sortOrder: 1,
+  },
+  {
+    name: "Air Travel",
+    slug: "air-travel",
+    description: "Air tickets, airline information, and air travel guides.",
+    sortOrder: 2,
+  },
+  {
+    name: "Train Travel",
+    slug: "train-travel",
+    description: "Train tickets, railway information, and travel guides.",
+    sortOrder: 3,
+  },
+  {
+    name: "Destinations",
+    slug: "destinations",
+    description: "Destination guides, attractions, and travel inspiration.",
+    sortOrder: 4,
   },
 ];
 
@@ -211,6 +256,27 @@ async function main() {
     });
 
     console.log(`Processed role: ${roleDefinition.name}`);
+  }
+
+  // 6. Insert or update publication categories.
+  for (const category of publicationCategories) {
+    await prisma.publicationCategory.upsert({
+      where: {
+        slug: category.slug,
+      },
+      update: {
+        name: category.name,
+        description: category.description,
+        sortOrder: category.sortOrder,
+        isActive: true,
+      },
+      create: {
+        ...category,
+        isActive: true,
+      },
+    });
+
+    console.log(`Processed publication category: ${category.name}`);
   }
 
   console.log("Database seeding completed successfully!");

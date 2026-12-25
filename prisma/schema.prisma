@@ -12,19 +12,18 @@ datasource db {
   provider = "postgresql"
 }
 
-
 enum CustomerStatus {
-    PENDING_VERIFICATION
-    ACTIVE
-    SUSPENDED
-    DEACTIVATED
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
 }
 
 model Customer {
-  id String @id @default(cuid()) @db.Text
-  fullName String @db.VarChar(150)
-  email String @unique @db.VarChar(254)
-  phone String @unique @db.VarChar(16)
+  id           String @id @default(cuid()) @db.Text
+  fullName     String @db.VarChar(150)
+  email        String @unique @db.VarChar(254)
+  phone        String @unique @db.VarChar(16)
   passwordHash String @db.Text
 
   emailVerifiedAt DateTime? @db.Timestamptz(3)
@@ -32,20 +31,17 @@ model Customer {
 
   status CustomerStatus @default(PENDING_VERIFICATION)
 
-  suspendedAt DateTime? @db.Timestamptz(3)
-  suspendedReason String? @db.Text
+  suspendedAt     DateTime? @db.Timestamptz(3)
+  suspendedReason String?   @db.Text
 
   verificationChallenges VerificationChallenge[]
-  sessions Session[]
+  sessions               Session[]
 
-  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([status, createdAt(sort: Desc)])
-
-
 }
-
 
 enum StaffStatus {
   INVITED
@@ -54,11 +50,11 @@ enum StaffStatus {
   DEACTIVATED
 }
 
-model Staff{
-  id String @id @default(cuid()) @db.Text
-  fullName String @db.VarChar(150)
-  email String @db.VarChar(254) @unique
-  phone String @unique @db.VarChar(16)
+model Staff {
+  id           String  @id @default(cuid()) @db.Text
+  fullName     String  @db.VarChar(150)
+  email        String  @unique @db.VarChar(254)
+  phone        String  @unique @db.VarChar(16)
   passwordHash String? @db.Text
 
   emailVerficationAt DateTime? @db.Timestamptz(3)
@@ -66,16 +62,15 @@ model Staff{
 
   status StaffStatus @default(INVITED)
 
-  suspendedAt DateTime? @db.Timestamptz(3)
-  suspendedReason String? @db.Text
+  suspendedAt     DateTime? @db.Timestamptz(3)
+  suspendedReason String?   @db.Text
 
+  publications Publication[]
 
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
-
-  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime    @updatedAt @db.Timestamptz(3)
-
-  roles            StaffRole[]
+  roles    StaffRole[]
   sessions Session[]
 
   verificationChallenges VerificationChallenge[]
@@ -83,44 +78,41 @@ model Staff{
   @@index([status, createdAt(sort: Desc)])
 }
 
-
-
 model Role {
-  id String @unique @default(cuid()) @db.Text
-  name String @unique @db.VarChar(80)
-  code String @unique @db.VarChar(80)
+  id          String  @unique @default(cuid()) @db.Text
+  name        String  @unique @db.VarChar(80)
+  code        String  @unique @db.VarChar(80)
   description String? @db.Text
-  isSystem Boolean @default(false)
+  isSystem    Boolean @default(false)
 
-  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
-  staff StaffRole[]
+  staff       StaffRole[]
   permissions RolePermission[]
-
 }
 
 model permission {
-  id String @id @default(cuid()) @db.Text
-  code String @unique @db.VarChar(120)
-  name String @db.VarChar(120)
+  id          String  @id @default(cuid()) @db.Text
+  code        String  @unique @db.VarChar(120)
+  name        String  @db.VarChar(120)
   description String? @db.Text
 
-  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   roles RolePermission[]
-
 }
 
-model RolePermission{
-  roleId String @db.Text
-  permissionId String @db.Text
-  assignedAt DateTime @default(now()) @db.Timestamptz(3)
+model RolePermission {
+  roleId       String   @db.Text
+  permissionId String   @db.Text
+  assignedAt   DateTime @default(now()) @db.Timestamptz(3)
 
   role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
-  permission permission @relation(fields: [permissionId], references: [id], onDelete:Cascade)
+  permission permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
   @@id([roleId, permissionId])
   @@index([permissionId])
 }
@@ -130,13 +122,12 @@ model StaffRole {
   roleId     String   @db.Text
   assignedAt DateTime @default(now()) @db.Timestamptz(3)
 
-  staff      Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
-  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  role  Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([staffId, roleId])
   @@index([roleId])
 }
-
 
 enum VerificationPurpose {
   EMAIL_VERIFICATION
@@ -149,49 +140,117 @@ enum VerificationChannel {
   SMS
 }
 
-
 model VerificationChallenge {
-  id              String               @id @default(cuid()) @db.Text
+  id String @id @default(cuid()) @db.Text
 
-  customerId      String?              @db.Text
-  staffId         String?              @db.Text
+  customerId String? @db.Text
+  staffId    String? @db.Text
 
-  purpose         VerificationPurpose
-  channel         VerificationChannel
+  purpose VerificationPurpose
+  channel VerificationChannel
 
-  codeHash        String               @db.VarChar(255)
+  codeHash String @db.VarChar(255)
 
-  expiresAt       DateTime             @db.Timestamptz(3)
-  consumedAt      DateTime?            @db.Timestamptz(3)
-  invalidatedAt   DateTime?            @db.Timestamptz(3)
+  expiresAt     DateTime  @db.Timestamptz(3)
+  consumedAt    DateTime? @db.Timestamptz(3)
+  invalidatedAt DateTime? @db.Timestamptz(3)
 
-  attempts        Int                  @default(0)
+  attempts Int @default(0)
 
-  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  customer        Customer?            @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  staff           Staff?               @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staff    Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@index([customerId, purpose, createdAt(sort: Desc)])
   @@index([staffId, purpose, createdAt(sort: Desc)])
   @@index([expiresAt])
 }
 
-
-
 model Session {
-  id        String   @id @default(cuid()) @db.Text
-  tokenHash String   @unique @db.VarChar(64)
+  id        String @id @default(cuid()) @db.Text
+  tokenHash String @unique @db.VarChar(64)
 
   customerId String? @db.Text
   staffId    String? @db.Text
 
-  expiresAt DateTime  @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
   staff    Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@index([customerId, expiresAt])
   @@index([staffId, expiresAt])
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PublicationTemplate {
+  TRAVEL_BRIEF
+  TRAVEL_GUIDE
+  DESTINATION_SPOTLIGHT
+  STEP_BY_STEP_GUIDE
+  COMPARISON
+  TRAVEL_CHECKLIST
+  TRAVEL_UPDATE
+}
+
+model PublicationCategory {
+  id          String  @id @default(cuid()) @db.Text
+  name        String  @unique @db.VarChar(80)
+  slug        String  @unique @db.VarChar(100)
+  description String? @db.Text
+
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  publications Publication[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([isActive, sortOrder])
+}
+
+model Publication {
+  id String @id @default(cuid()) @db.Text
+
+  title   String  @db.VarChar(180)
+  slug    String  @unique @db.VarChar(200)
+  excerpt String? @db.VarChar(300)
+
+  coverImageUrl String? @db.Text
+  coverImageAlt String? @db.VarChar(200)
+
+  template PublicationTemplate
+  status   PublicationStatus   @default(DRAFT)
+
+  // Structured editorial content from the editor.
+  content Json? @db.JsonB
+
+  // Search engine metadata.
+  seoTitle       String? @db.VarChar(70)
+  seoDescription String? @db.VarChar(170)
+
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  // Author relationship.
+  authorId String @db.Text
+  author   Staff  @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  // Category relationship.
+  categoryId String?              @db.Text
+  category   PublicationCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId, status, publishedAt(sort: Desc)])
+  @@index([authorId, createdAt(sort: Desc)])
 }
