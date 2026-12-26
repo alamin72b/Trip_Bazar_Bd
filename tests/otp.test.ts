@@ -3,7 +3,7 @@ import {
   generateOtp,
   hashOtp,
   verifyOtpHash,
-} from '../lib/auth/otp';
+} from '@/lib/auth/otp';
 
 beforeAll(() => {
   process.env.OTP_HMAC_SECRET =

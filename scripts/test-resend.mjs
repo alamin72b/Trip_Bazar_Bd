@@ -1,4 +1,4 @@
-import { sendOtpEmail } from "../lib/email/resend.ts";
+import { sendOtpEmail } from "../apps/main/lib/email/resend.ts";
 
 async function main() {
     const result = await sendOtpEmail(

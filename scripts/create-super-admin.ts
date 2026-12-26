@@ -2,8 +2,8 @@ import 'dotenv/config';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 
-import { prisma } from '../lib/prisma';
-import { hashPassword } from '../lib/auth/password';
+import { prisma } from '../apps/main/lib/prisma';
+import { hashPassword } from '../apps/main/lib/auth/password';
 
 const SUPER_ADMIN_ROLE = 'SUPER_ADMIN';
 
