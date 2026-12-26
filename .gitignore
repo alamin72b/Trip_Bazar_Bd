@@ -1,11 +1,15 @@
-/node_modules
-/.next
-/out
-/build
+node_modules/
+.next/
+**/.next/
+out/
+build/
 .DS_Store
 *.log
-.env*
+.env
+.env.*
 !.env.example
 
-/lib/generated/prisma
 *.tsbuildinfo
+
+lib/generated/prisma
+packages/database/generated

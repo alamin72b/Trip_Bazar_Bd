@@ -3,35 +3,30 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest"
-  },
-  "dependencies": {
-    "@prisma/adapter-neon": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "argon2": "^0.45.3",
-    "dotenv": "^18.0.10",
-    "next": "16.4.5",
-    "nodemailer": "^11.1.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "resend": "^6.50.0",
-    "zod": "^4.6.7"
+    "dev:main": "npm run dev --workspace=@trip-bazar/main",
+    "build:main": "npm run build --workspace=@trip-bazar/main",
+    "start:main": "npm run start --workspace=@trip-bazar/main",
+    "lint:main": "npm run lint --workspace=@trip-bazar/main",
+    "typecheck:main": "npm run typecheck --workspace=@trip-bazar/main",
+    "test": "vitest",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "eslint": "^9.0.0",
-    "eslint-config-next": "16.4.5",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
-    "typescript": "^5.8.3",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "argon2@0.45.3": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
   }
 }
