@@ -9,14 +9,26 @@
   ],
   "scripts": {
     "dev:main": "npm run dev --workspace=@trip-bazar/main",
+    "dev:editorial": "npm run dev --workspace=@trip-bazar/editorial",
+
     "build:main": "npm run build --workspace=@trip-bazar/main",
+    "build:editorial": "npm run build --workspace=@trip-bazar/editorial",
+
     "start:main": "npm run start --workspace=@trip-bazar/main",
+    "start:editorial": "npm run start --workspace=@trip-bazar/editorial",
+
     "lint:main": "npm run lint --workspace=@trip-bazar/main",
+    "lint:editorial": "npm run lint --workspace=@trip-bazar/editorial",
+
     "typecheck:main": "npm run typecheck --workspace=@trip-bazar/main",
+    "typecheck:editorial": "npm run typecheck --workspace=@trip-bazar/editorial",
+
     "test": "vitest",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:migrate:deploy": "prisma migrate deploy"
+
+    "prisma:generate": "prisma generate --config prisma.config.ts",
+    "prisma:migrate:dev": "prisma migrate dev --config prisma.config.ts",
+    "prisma:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
+    "prisma:seed": "tsx prisma/seed.ts"
   },
   "devDependencies": {
     "prisma": "^7.10.1",
