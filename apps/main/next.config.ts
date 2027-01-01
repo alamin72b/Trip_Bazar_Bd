@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['172.18.0.1', '10.22.71.184'],
 
   // Workspace packages ship raw TypeScript, so Next must compile them.
-  transpilePackages: ['@trip-bazar/database'],
+  transpilePackages: ['@trip-bazar/database', '@trip-bazar/auth'],
 };
 
 export default nextConfig;
