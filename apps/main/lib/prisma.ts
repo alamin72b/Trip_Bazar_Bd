@@ -1,24 +1,10 @@
-import { PrismaClient } from "./generated/prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
-
-
-const globalForPrisma = globalThis as unknown as {
-    prisma: PrismaClient | undefined;
-};
-
-function createPrismaClient () {
-    const connectionString = process.env.DATABASE_URL;
-
-    if (!connectionString) {
-        throw new Error("DATABASE_URL is not defined in the environment variable");
-    }
-    const adapter = new PrismaNeon({ connectionString});
-
-    return new PrismaClient ({ adapter});
-}
-
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+/**
+ * Compatibility re-export.
+ *
+ * The Prisma client now lives in @trip-bazar/database so that the main app and
+ * the editorial app share one schema, one generated client, and one connection pool.
+ *
+ * Existing imports of "@/lib/prisma" keep working unchanged. New code in this app
+ * may import from "@trip-bazar/database" directly.
+ */
+export { prisma, Prisma } from "@trip-bazar/database";

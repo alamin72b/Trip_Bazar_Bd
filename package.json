@@ -22,13 +22,21 @@
 
     "typecheck:main": "npm run typecheck --workspace=@trip-bazar/main",
     "typecheck:editorial": "npm run typecheck --workspace=@trip-bazar/editorial",
+    "typecheck:packages": "npm run typecheck --workspace=@trip-bazar/database --workspace=@trip-bazar/auth --workspace=@trip-bazar/editorial-core",
 
     "test": "vitest",
 
     "prisma:generate": "prisma generate --config prisma.config.ts",
     "prisma:migrate:dev": "prisma migrate dev --config prisma.config.ts",
     "prisma:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:migrate:status": "prisma migrate status --config prisma.config.ts",
+    "prisma:seed": "tsx packages/database/prisma/seed.ts",
+    "prisma:studio": "prisma studio --config prisma.config.ts",
+
+    "test:db:migrate": "prisma migrate deploy --config prisma.test.config.ts",
+    "test:db:reset": "prisma migrate reset --force --config prisma.test.config.ts",
+
+    "postinstall": "npm run prisma:generate"
   },
   "devDependencies": {
     "prisma": "^7.10.1",

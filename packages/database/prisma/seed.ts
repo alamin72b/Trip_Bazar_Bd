@@ -1,4 +1,4 @@
-import { prisma } from "../apps/main/lib/prisma";
+import { prisma } from "../src/client";
 
 const permissions = [
   // Customer management

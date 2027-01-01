@@ -4,10 +4,19 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./client": "./generated/prisma/client.ts",
+    "./enums": "./generated/prisma/enums.ts"
+  },
+  "scripts": {
+    "generate": "prisma generate --config ../../prisma.config.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
   }
 }
