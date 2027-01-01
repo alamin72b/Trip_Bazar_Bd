@@ -1,4 +1,5 @@
-import { prisma } from "../apps/main/lib/prisma";
+import "dotenv/config";
+import { prisma } from "../src/client";
 
 const permissions = [
   // Customer management
