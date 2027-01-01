@@ -1,11 +1,12 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { SESSION_COOKIE_NAME } from '@trip-bazar/auth';
 import { verifyStaffSession } from '@/lib/auth/verify-staff-session';
 
 export default async function AdminDashboardPage() {
   const cookieStore = await cookies();
-  const token = cookieStore.get('session')?.value;
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (!token) {
     redirect('/admin/login');

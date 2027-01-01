@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
+import {
+  createSession,
+  SESSION_COOKIE_NAME,
+  sessionCookieOptions,
+} from '@trip-bazar/auth';
 import { loginCustomer } from '@/lib/auth/login-customer';
-import { createSession } from '@/lib/auth/session';
 import { loginCustomerSchema } from '@/lib/validations/auth';
 
 export async function POST(request: Request) {
@@ -63,13 +67,11 @@ export async function POST(request: Request) {
 
     const cookieStore = await cookies();
 
-    cookieStore.set('session', session.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      expires: session.expiresAt,
-    });
+    cookieStore.set(
+      SESSION_COOKIE_NAME,
+      session.token,
+      sessionCookieOptions(session.expiresAt),
+    );
 
     return NextResponse.json(
       {
